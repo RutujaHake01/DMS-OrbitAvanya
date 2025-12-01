@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMS OrbitAvanya Tech - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .activity-item {
+            transition: all 0.2s ease;
+        }
+        
+        .activity-item:hover {
+            background: #f8fafc;
+            transform: translateX(4px);
+        }
+        
+        .quick-action-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <script src="src/services/auth.js"></script>
+    <script>
+        // Check authentication
+        if (!window.authService.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <script src="src/services/storage.js"></script>
+    <script src="src/components/navigation.js"></script>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard</h1>
+            <p class="text-gray-600">Monitor your document management system performance</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="kpi-card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Total Files</p>
+                        <p class="text-2xl font-bold text-gray-900" id="total-files">0</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-center text-sm text-green-600">
+                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span>+12% from last month</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Scanned Today</p>
+                        <p class="text-2xl font-bold text-gray-900" id="scanned-today">0</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-center text-sm text-green-600">
+                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span>Active scanning</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Pending OCR</p>
+                        <p class="text-2xl font-bold text-gray-900" id="pending-ocr">0</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-center text-sm text-yellow-600">
+                        <div class="w-2 h-2 bg-yellow-400 rounded-full mr-2 pulse-animation"></div>
+                        <span>Processing queue</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100 text-red-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">OCR Errors</p>
+                        <p class="text-2xl font-bold text-gray-900" id="ocr-errors">0</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-center text-sm text-red-600">
+                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span>Requires attention</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- File Processing Chart -->
+            <div class="lg:col-span-2 chart-container p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">File Processing Trends</h3>
+                    <select id="chart-period" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+                <div id="processing-chart" style="height: 300px;"></div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="chart-container p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Recent Activity</h3>
+                <div id="activity-list" class="space-y-4 max-h-80 overflow-y-auto">
+                    <!-- Activities will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="chart-container p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="window.location.href='create-index.html'" class="quick-action-btn bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-lg text-left">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <div>
+                            <div class="font-semibold">Create Index</div>
+                            <div class="text-sm opacity-90">New document metadata</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="window.location.href='scan-queue.html'" class="quick-action-btn bg-green-600 hover:bg-green-700 text-white p-4 rounded-lg text-left">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        <div>
+                            <div class="font-semibold">Upload PDF</div>
+                            <div class="text-sm opacity-90">Scan or upload files</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="window.location.href='search.html'" class="quick-action-btn bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-lg text-left">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <div>
+                            <div class="font-semibold">Search Files</div>
+                            <div class="text-sm opacity-90">Find documents</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="window.location.href='index-master.html'" class="quick-action-btn bg-orange-600 hover:bg-orange-700 text-white p-4 rounded-lg text-left">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <div>
+                            <div class="font-semibold">Index Master</div>
+                            <div class="text-sm opacity-90">Manage all indexes</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DashboardManager {
+            constructor() {
+                this.stats = window.storageService.getStats();
+                this.activities = window.storageService.activities;
+                this.documents = window.storageService.documents;
+                this.init();
+            }
+
+            init() {
+                this.updateKPIs();
+                this.loadActivities();
+                this.initChart();
+                this.animateElements();
+            }
+
+            updateKPIs() {
+                document.getElementById('total-files').textContent = this.stats.total.toLocaleString();
+                document.getElementById('scanned-today').textContent = this.stats.scannedToday.toLocaleString();
+                document.getElementById('pending-ocr').textContent = this.stats.pending.toLocaleString();
+                document.getElementById('ocr-errors').textContent = this.stats.ocrErrors.toLocaleString();
+            }
+
+            loadActivities() {
+                const activityList = document.getElementById('activity-list');
+                const recentActivities = this.activities.slice(0, 10);
+
+                activityList.innerHTML = recentActivities.map(activity => {
+                    const timeAgo = this.getTimeAgo(activity.timestamp);
+                    const icon = this.getActivityIcon(activity.action);
+                    
+                    return `
+                        <div class="activity-item flex items-start p-3 rounded-lg">
+                            <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm">
+                                ${icon}
+                            </div>
+                            <div class="ml-3 flex-1">
+                                <p class="text-sm font-medium text-gray-900">${activity.action}</p>
+                                <p class="text-xs text-gray-500">${activity.details}</p>
+                                <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            getActivityIcon(action) {
+                const icons = {
+                    'Document Uploaded': '📤',
+                    'OCR Processing': '🤖',
+                    'Index Created': '📝',
+                    'Document Viewed': '👁️',
+                    'Document Edited': '✏️',
+                    'Document Deleted': '🗑️'
+                };
+                return icons[action] || '📄';
+            }
+
+            getTimeAgo(timestamp) {
+                const now = new Date();
+                const time = new Date(timestamp);
+                const diffInMinutes = Math.floor((now - time) / (1000 * 60));
+
+                if (diffInMinutes < 1) return 'Just now';
+                if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+                if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
+                return `${Math.floor(diffInMinutes / 1440)}d ago`;
+            }
+
+            initChart() {
+                const chartDom = document.getElementById('processing-chart');
+                const myChart = echarts.init(chartDom);
+
+                // Generate sample data for the last 7 days
+                const dates = [];
+                const uploaded = [];
+                const processed = [];
+                const errors = [];
+
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    dates.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                    
+                    // Generate realistic sample data
+                    uploaded.push(Math.floor(Math.random() * 50) + 20);
+                    processed.push(Math.floor(Math.random() * 45) + 15);
+                    errors.push(Math.floor(Math.random() * 5) + 1);
+                }
+
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'cross'
+                        }
+                    },
+                    legend: {
+                        data: ['Uploaded', 'Processed', 'Errors'],
+                        bottom: 0
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '15%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: dates,
+                        axisLine: {
+                            lineStyle: {
+                                color: '#e5e7eb'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#6b7280'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: {
+                            lineStyle: {
+                                color: '#e5e7eb'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#6b7280'
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#f3f4f6'
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Uploaded',
+                            type: 'line',
+                            data: uploaded,
+                            smooth: true,
+                            lineStyle: {
+                                color: '#3b82f6',
+                                width: 3
+                            },
+                            itemStyle: {
+                                color: '#3b82f6'
+                            },
+                            areaStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 0,
+                                    y2: 1,
+                                    colorStops: [{
+                                        offset: 0, color: 'rgba(59, 130, 246, 0.3)'
+                                    }, {
+                                        offset: 1, color: 'rgba(59, 130, 246, 0.05)'
+                                    }]
+                                }
+                            }
+                        },
+                        {
+                            name: 'Processed',
+                            type: 'line',
+                            data: processed,
+                            smooth: true,
+                            lineStyle: {
+                                color: '#10b981',
+                                width: 3
+                            },
+                            itemStyle: {
+                                color: '#10b981'
+                            },
+                            areaStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 0,
+                                    y2: 1,
+                                    colorStops: [{
+                                        offset: 0, color: 'rgba(16, 185, 129, 0.3)'
+                                    }, {
+                                        offset: 1, color: 'rgba(16, 185, 129, 0.05)'
+                                    }]
+                                }
+                            }
+                        },
+                        {
+                            name: 'Errors',
+                            type: 'bar',
+                            data: errors,
+                            itemStyle: {
+                                color: '#ef4444'
+                            }
+                        }
+                    ]
+                };
+
+                myChart.setOption(option);
+
+                // Handle period change
+                document.getElementById('chart-period').addEventListener('change', (e) => {
+                    const period = parseInt(e.target.value);
+                    // Update chart data based on selected period
+                    // This would typically fetch new data from the server
+                    console.log('Period changed to:', period);
+                });
+
+                // Make chart responsive
+                window.addEventListener('resize', () => {
+                    myChart.resize();
+                });
+            }
+
+            animateElements() {
+                // Animate KPI cards
+                anime({
+                    targets: '.kpi-card',
+                    translateY: [30, 0],
+                    opacity: [0, 1],
+                    duration: 800,
+                    delay: anime.stagger(100),
+                    easing: 'easeOutQuart'
+                });
+
+                // Animate chart and activity
+                anime({
+                    targets: '.chart-container',
+                    translateY: [50, 0],
+                    opacity: [0, 1],
+                    duration: 1000,
+                    delay: 400,
+                    easing: 'easeOutQuart'
+                });
+
+                // Animate quick actions
+                anime({
+                    targets: '.quick-action-btn',
+                    scale: [0.9, 1],
+                    opacity: [0, 1],
+                    duration: 600,
+                    delay: anime.stagger(100, {start: 600}),
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new DashboardManager();
+        });
+    </script>
+</body>
+</html>

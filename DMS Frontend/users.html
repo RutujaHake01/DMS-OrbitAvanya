@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMS Pro - User Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        .user-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .role-badge {
+            transition: all 0.2s ease;
+        }
+        
+        .role-badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .permission-matrix {
+            display: grid;
+            grid-template-columns: 200px repeat(4, 1fr);
+            gap: 1px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .matrix-cell {
+            background: white;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .matrix-header {
+            background: #f3f4f6;
+            font-weight: 600;
+        }
+        
+        .user-card {
+            transition: all 0.3s ease;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-overlay {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <script src="src/services/auth.js"></script>
+    <script>
+        // Check authentication and permissions
+        if (!window.authService.isAuthenticated()) {
+            window.location.href = '/login.html';
+        }
+        if (!window.authService.hasPermission('all')) {
+            alert('You do not have permission to access user management');
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+
+    <script src="src/services/storage.js"></script>
+    <script src="src/components/navigation.js"></script>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">User Management</h1>
+            <p class="text-gray-600">Manage users, roles, and permissions</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="user-container p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Total Users</p>
+                        <p class="text-2xl font-bold text-gray-900" id="total-users">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-container p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Active Users</p>
+                        <p class="text-2xl font-bold text-gray-900" id="active-users">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-container p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Admins</p>
+                        <p class="text-2xl font-bold text-gray-900" id="admin-count">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-container p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-orange-100 text-orange-600">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-sm font-medium text-gray-600">Last Login</p>
+                        <p class="text-2xl font-bold text-gray-900" id="last-login">2h ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Users List -->
+            <div class="lg:col-span-2">
+                <div class="user-container p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">System Users</h3>
+                        <button id="add-user-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            Add New User
+                        </button>
+                    </div>
+
+                    <!-- Users Grid -->
+                    <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Users will be loaded here -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-users" class="text-center py-12 hidden">
+                        <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                        <h4 class="text-lg font-medium text-gray-900 mb-2">No users found</h4>
+                        <p class="text-gray-600">Add new users to manage the system</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Permissions Matrix -->
+            <div class="lg:col-span-1">
+                <div class="user-container p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Permission Matrix</h3>
+                    <div class="permission-matrix">
+                        <div class="matrix-cell matrix-header">Permission</div>
+                        <div class="matrix-cell matrix-header">Admin</div>
+                        <div class="matrix-cell matrix-header">Operator</div>
+                        <div class="matrix-cell matrix-header">Scanner</div>
+                        <div class="matrix-cell matrix-header">Viewer</div>
+
+                        <div class="matrix-cell text-sm font-medium">Create Index</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+
+                        <div class="matrix-cell text-sm font-medium">Scan Upload</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+
+                        <div class="matrix-cell text-sm font-medium">View Documents</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+
+                        <div class="matrix-cell text-sm font-medium">Search</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">✅</div>
+
+                        <div class="matrix-cell text-sm font-medium">Edit Metadata</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+
+                        <div class="matrix-cell text-sm font-medium">User Management</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+
+                        <div class="matrix-cell text-sm font-medium">System Settings</div>
+                        <div class="matrix-cell">✅</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+                        <div class="matrix-cell">❌</div>
+                    </div>
+                </div>
+
+                <!-- System Activity -->
+                <div class="user-container p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                    <div id="activity-list" class="space-y-3">
+                        <!-- Activity items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="fixed inset-0 modal-overlay hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content max-w-md w-full p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900">Add New User</h3>
+                    <button id="close-modal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="add-user-form" class="space-y-4">
+                    <div>
+                        <label for="user-name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="user-name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                    </div>
+
+                    <div>
+                        <label for="user-email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                        <input type="email" id="user-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                    </div>
+
+                    <div>
+                        <label for="user-password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="user-password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                    </div>
+
+                    <div>
+                        <label for="user-role" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                        <select id="user-role" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            <option value="">Select Role</option>
+                            <option value="admin">Admin</option>
+                            <option value="operator">Operator</option>
+                            <option value="scanner">Scanner</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" id="cancel-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium">
+                            Add User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class UserManager {
+            constructor() {
+                this.users = [];
+                this.activities = [];
+                this.init();
+            }
+
+            init() {
+                this.loadUsers();
+                this.loadActivity();
+                this.bindEvents();
+                this.updateStatistics();
+                this.animateElements();
+            }
+
+            loadUsers() {
+                // Get users from auth service
+                this.users = window.authService.users;
+                this.displayUsers();
+            }
+
+            loadActivity() {
+                // Get recent activity
+                this.activities = window.storageService.activities.slice(0, 5);
+                this.displayActivity();
+            }
+
+            displayUsers() {
+                const container = document.getElementById('users-grid');
+                
+                if (this.users.length === 0) {
+                    container.innerHTML = '';
+                    document.getElementById('empty-users').classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('empty-users').classList.add('hidden');
+                
+                container.innerHTML = this.users.map(user => this.createUserCard(user)).join('');
+                
+                // Animate user cards
+                anime({
+                    targets: '.user-card',
+                    scale: [0.9, 1],
+                    opacity: [0, 1],
+                    duration: 400,
+                    delay: anime.stagger(100),
+                    easing: 'easeOutQuart'
+                });
+            }
+
+            createUserCard(user) {
+                const roleColors = {
+                    'admin': 'bg-red-100 text-red-800',
+                    'operator': 'bg-blue-100 text-blue-800',
+                    'scanner': 'bg-green-100 text-green-800',
+                    'viewer': 'bg-gray-100 text-gray-800'
+                };
+
+                const roleIcons = {
+                    'admin': '👑',
+                    'operator': '⚙️',
+                    'scanner': '📄',
+                    'viewer': '👁️'
+                };
+
+                return `
+                    <div class="user-card bg-white p-6 rounded-lg border border-gray-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-lg">
+                                    ${user.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">${user.name}</h4>
+                                    <p class="text-sm text-gray-600">${user.email}</p>
+                                </div>
+                            </div>
+                            <span class="role-badge px-2 py-1 rounded-full text-xs font-medium ${roleColors[user.role]}">
+                                ${roleIcons[user.role]} ${user.role}
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-2 text-sm text-gray-600 mb-4">
+                            <div class="flex justify-between">
+                                <span>Status:</span>
+                                <span class="text-green-600 font-medium">Active</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Last Login:</span>
+                                <span>2 hours ago</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Documents:</span>
+                                <span>${Math.floor(Math.random() * 50) + 10}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button class="edit-user-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded-lg text-sm font-medium" data-id="${user.id}">
+                                Edit
+                            </button>
+                            <button class="reset-password-btn bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-3 rounded-lg text-sm font-medium" data-id="${user.id}">
+                                Reset
+                            </button>
+                            ${user.role !== 'admin' ? `
+                                <button class="delete-user-btn bg-red-600 hover:bg-red-700 text-white py-2 px-3 rounded-lg text-sm font-medium" data-id="${user.id}">
+                                    Delete
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            displayActivity() {
+                const container = document.getElementById('activity-list');
+                
+                container.innerHTML = this.activities.map(activity => {
+                    const timeAgo = this.getTimeAgo(activity.timestamp);
+                    const icon = this.getActivityIcon(activity.action);
+                    
+                    return `
+                        <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm">
+                                ${icon}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900">${activity.action}</p>
+                                <p class="text-xs text-gray-500 truncate">${activity.details}</p>
+                                <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            getActivityIcon(action) {
+                const icons = {
+                    'Document Uploaded': '📤',
+                    'OCR Processing': '🤖',
+                    'Index Created': '📝',
+                    'Document Viewed': '👁️',
+                    'Document Edited': '✏️',
+                    'Document Deleted': '🗑️',
+                    'User Created': '👤',
+                    'User Updated': '🔧',
+                    'User Deleted': '❌'
+                };
+                return icons[action] || '📄';
+            }
+
+            getTimeAgo(timestamp) {
+                const now = new Date();
+                const time = new Date(timestamp);
+                const diffInMinutes = Math.floor((now - time) / (1000 * 60));
+
+                if (diffInMinutes < 1) return 'Just now';
+                if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+                if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
+                return `${Math.floor(diffInMinutes / 1440)}d ago`;
+            }
+
+            updateStatistics() {
+                const stats = this.calculateStats();
+                
+                document.getElementById('total-users').textContent = stats.total;
+                document.getElementById('active-users').textContent = stats.active;
+                document.getElementById('admin-count').textContent = stats.admins;
+            }
+
+            calculateStats() {
+                return {
+                    total: this.users.length,
+                    active: this.users.length, // All users are active in demo
+                    admins: this.users.filter(u => u.role === 'admin').length
+                };
+            }
+
+            bindEvents() {
+                // Add user modal
+                document.getElementById('add-user-btn').addEventListener('click', () => {
+                    this.showAddUserModal();
+                });
+
+                document.getElementById('close-modal').addEventListener('click', () => {
+                    this.hideAddUserModal();
+                });
+
+                document.getElementById('cancel-btn').addEventListener('click', () => {
+                    this.hideAddUserModal();
+                });
+
+                document.getElementById('add-user-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addUser();
+                });
+
+                // User action buttons (delegated)
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('edit-user-btn')) {
+                        this.editUser(e.target.dataset.id);
+                    }
+                    if (e.target.classList.contains('reset-password-btn')) {
+                        this.resetPassword(e.target.dataset.id);
+                    }
+                    if (e.target.classList.contains('delete-user-btn')) {
+                        this.deleteUser(e.target.dataset.id);
+                    }
+                });
+            }
+
+            showAddUserModal() {
+                document.getElementById('add-user-modal').classList.remove('hidden');
+                
+                // Animate modal
+                anime({
+                    targets: '.modal-content',
+                    scale: [0.9, 1],
+                    opacity: [0, 1],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            }
+
+            hideAddUserModal() {
+                document.getElementById('add-user-modal').classList.add('hidden');
+                document.getElementById('add-user-form').reset();
+            }
+
+            addUser() {
+                const formData = new FormData(document.getElementById('add-user-form'));
+                const userData = Object.fromEntries(formData.entries());
+
+                // Validate
+                if (!userData.name || !userData.email || !userData.password || !userData.role) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+
+                // Check if email already exists
+                if (this.users.find(u => u.email === userData.email)) {
+                    alert('User with this email already exists');
+                    return;
+                }
+
+                // Create new user
+                const newUser = {
+                    id: this.users.length + 1,
+                    email: userData.email,
+                    password: userData.password,
+                    name: userData.name,
+                    role: userData.role,
+                    permissions: this.getRolePermissions(userData.role)
+                };
+
+                this.users.push(newUser);
+                
+                // Add activity
+                window.storageService.addActivity({
+                    action: 'User Created',
+                    user: window.authService.getCurrentUser().email,
+                    details: `New user created: ${newUser.name} (${newUser.role})`
+                });
+
+                this.hideAddUserModal();
+                this.displayUsers();
+                this.updateStatistics();
+
+                // Show success message
+                this.showSuccessMessage('User added successfully');
+            }
+
+            getRolePermissions(role) {
+                const permissions = {
+                    'admin': ['all'],
+                    'operator': ['create_index', 'scan_upload', 'view_documents', 'edit_metadata', 'search'],
+                    'scanner': ['scan_upload', 'view_documents'],
+                    'viewer': ['view_documents', 'search']
+                };
+                return permissions[role] || [];
+            }
+
+            editUser(userId) {
+                const user = this.users.find(u => u.id == userId);
+                if (user) {
+                    alert(`Editing user: ${user.name}\n\nFeature coming soon!`);
+                }
+            }
+
+            resetPassword(userId) {
+                const user = this.users.find(u => u.id == userId);
+                if (user) {
+                    if (confirm(`Reset password for ${user.name}?`)) {
+                        // In a real app, this would send a password reset email
+                        alert('Password reset instructions sent to user email');
+                    }
+                }
+            }
+
+            deleteUser(userId) {
+                const user = this.users.find(u => u.id == userId);
+                if (user) {
+                    if (confirm(`Are you sure you want to delete ${user.name}?`)) {
+                        const index = this.users.findIndex(u => u.id == userId);
+                        this.users.splice(index, 1);
+                        
+                        // Add activity
+                        window.storageService.addActivity({
+                            action: 'User Deleted',
+                            user: window.authService.getCurrentUser().email,
+                            details: `User deleted: ${user.name}`
+                        });
+
+                        this.displayUsers();
+                        this.updateStatistics();
+                        this.showSuccessMessage('User deleted successfully');
+                    }
+                }
+            }
+
+            showSuccessMessage(message) {
+                // Create temporary success message
+                const successDiv = document.createElement('div');
+                successDiv.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                successDiv.textContent = message;
+                
+                document.body.appendChild(successDiv);
+                
+                // Animate in
+                anime({
+                    targets: successDiv,
+                    translateX: [300, 0],
+                    opacity: [0, 1],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    anime({
+                        targets: successDiv,
+                        translateX: [0, 300],
+                        opacity: [1, 0],
+                        duration: 300,
+                        easing: 'easeInQuart',
+                        complete: () => {
+                            document.body.removeChild(successDiv);
+                        }
+                    });
+                }, 3000);
+            }
+
+            animateElements() {
+                // Animate containers
+                anime({
+                    targets: '.user-container',
+                    translateY: [30, 0],
+                    opacity: [0, 1],
+                    duration: 600,
+                    delay: anime.stagger(100),
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new UserManager();
+        });
+    </script>
+</body>
+</html>

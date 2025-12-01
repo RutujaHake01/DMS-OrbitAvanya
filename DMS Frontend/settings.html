@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMS Pro - Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        .settings-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .settings-section {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #3b82f6;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .save-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .success-animation {
+            animation: successPulse 0.6s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <script src="src/services/auth.js"></script>
+    <script>
+        // Check authentication and permissions
+        if (!window.authService.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+        if (!window.authService.hasPermission('all')) {
+            alert('You do not have permission to access system settings');
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+
+    <script src="src/services/storage.js"></script>
+    <script src="src/components/navigation.js"></script>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">System Settings</h1>
+            <p class="text-gray-600">Configure and customize your DMS system</p>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="mb-6">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8">
+                    <button class="settings-tab active py-2 px-1 border-b-2 border-blue-500 font-medium text-sm text-blue-600" data-tab="general">
+                        General
+                    </button>
+                    <button class="settings-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="barcode">
+                        Barcode
+                    </button>
+                    <button class="settings-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="storage">
+                        Storage
+                    </button>
+                    <button class="settings-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="ocr">
+                        OCR
+                    </button>
+                    <button class="settings-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="security">
+                        Security
+                    </button>
+                    <button class="settings-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700" data-tab="logs">
+                        Audit Logs
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div id="settings-content">
+            <!-- General Settings -->
+            <div id="general-tab" class="settings-tab-content">
+                <div class="settings-container">
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">System Configuration</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="system-name" class="block text-sm font-medium text-gray-700 mb-2">System Name</label>
+                                <input type="text" id="system-name" value="DMS Pro" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+                            <div>
+                                <label for="organization" class="block text-sm font-medium text-gray-700 mb-2">Organization</label>
+                                <input type="text" id="organization" value="Document Management Corp" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+                            <div>
+                                <label for="timezone" class="block text-sm font-medium text-gray-700 mb-2">Timezone</label>
+                                <select id="timezone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                    <option value="UTC">UTC</option>
+                                    <option value="EST">Eastern Time</option>
+                                    <option value="CST">Central Time</option>
+                                    <option value="MST">Mountain Time</option>
+                                    <option value="PST">Pacific Time</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="date-format" class="block text-sm font-medium text-gray-700 mb-2">Date Format</label>
+                                <select id="date-format" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Email Configuration</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Email Notifications</h4>
+                                    <p class="text-sm text-gray-600">Send email notifications for system events</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="email-notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="smtp-server" class="block text-sm font-medium text-gray-700 mb-2">SMTP Server</label>
+                                    <input type="text" id="smtp-server" value="smtp.gmail.com" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                                <div>
+                                    <label for="smtp-port" class="block text-sm font-medium text-gray-700 mb-2">SMTP Port</label>
+                                    <input type="number" id="smtp-port" value="587" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barcode Settings -->
+            <div id="barcode-tab" class="settings-tab-content hidden">
+                <div class="settings-container">
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Barcode Configuration</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label for="barcode-format" class="block text-sm font-medium text-gray-700 mb-2">Barcode Format</label>
+                                <select id="barcode-format" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                    <option value="CODE128">Code 128</option>
+                                    <option value="CODE39">Code 39</option>
+                                    <option value="QR">QR Code</option>
+                                    <option value="EAN13">EAN-13</option>
+                                </select>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="barcode-width" class="block text-sm font-medium text-gray-700 mb-2">Bar Width (px)</label>
+                                    <input type="number" id="barcode-width" value="2" min="1" max="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                                <div>
+                                    <label for="barcode-height" class="block text-sm font-medium text-gray-700 mb-2">Height (px)</label>
+                                    <input type="number" id="barcode-height" value="100" min="50" max="200" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="barcode-font-size" class="block text-sm font-medium text-gray-700 mb-2">Font Size (pt)</label>
+                                <input type="number" id="barcode-font-size" value="12" min="8" max="20" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Display Text</h4>
+                                    <p class="text-sm text-gray-600">Show barcode value below the barcode</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="barcode-display-text" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+                        <div class="bg-gray-50 p-6 rounded-lg text-center">
+                            <div id="barcode-preview" class="mb-4">
+                                <div class="text-gray-400">Barcode preview will appear here</div>
+                            </div>
+                            <button id="generate-preview-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                Generate Preview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Storage Settings -->
+            <div id="storage-tab" class="settings-tab-content hidden">
+                <div class="settings-container">
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Storage Configuration</h3>
+                        <div class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="storage-path" class="block text-sm font-medium text-gray-700 mb-2">Storage Path</label>
+                                    <input type="text" id="storage-path" value="/var/dms/documents" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                                <div>
+                                    <label for="max-file-size" class="block text-sm font-medium text-gray-700 mb-2">Max File Size (MB)</label>
+                                    <input type="number" id="max-file-size" value="100" min="1" max="1000" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="retention-days" class="block text-sm font-medium text-gray-700 mb-2">Document Retention (Days)</label>
+                                <input type="number" id="retention-days" value="2555" min="30" max="3650" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                <p class="text-sm text-gray-500 mt-1">Documents will be automatically archived after this period</p>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Auto Backup</h4>
+                                    <p class="text-sm text-gray-600">Automatically backup documents to secondary storage</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-backup" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="backup-path" class="block text-sm font-medium text-gray-700 mb-2">Backup Path</label>
+                                    <input type="text" id="backup-path" value="/var/dms/backup" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                                <div>
+                                    <label for="backup-frequency" class="block text-sm font-medium text-gray-700 mb-2">Backup Frequency</label>
+                                    <select id="backup-frequency" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                        <option value="hourly">Hourly</option>
+                                        <option value="daily" selected>Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Storage Usage</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Total Storage</span>
+                                <span class="font-medium">500 GB</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Used Storage</span>
+                                <span class="font-medium">342 GB (68%)</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Free Storage</span>
+                                <span class="font-medium">158 GB</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-blue-600 h-3 rounded-full" style="width: 68%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OCR Settings -->
+            <div id="ocr-tab" class="settings-tab-content hidden">
+                <div class="settings-container">
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">OCR Configuration</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label for="ocr-language" class="block text-sm font-medium text-gray-700 mb-2">Primary Language</label>
+                                <select id="ocr-language" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                    <option value="eng">English</option>
+                                    <option value="spa">Spanish</option>
+                                    <option value="fra">French</option>
+                                    <option value="deu">German</option>
+                                    <option value="chi">Chinese</option>
+                                    <option value="jpn">Japanese</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="confidence-threshold" class="block text-sm font-medium text-gray-700 mb-2">Confidence Threshold (%)</label>
+                                <input type="range" id="confidence-threshold" min="50" max="95" value="85" class="w-full">
+                                <div class="flex justify-between text-sm text-gray-500">
+                                    <span>50%</span>
+                                    <span id="threshold-value">85%</span>
+                                    <span>95%</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="ocr-engine" class="block text-sm font-medium text-gray-700 mb-2">OCR Engine</label>
+                                    <select id="ocr-engine" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                        <option value="tesseract">Tesseract</option>
+                                        <option value="aws-textract">AWS Textract</option>
+                                        <option value="google-vision">Google Vision</option>
+                                        <option value="azure-ocr">Azure OCR</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="processing-threads" class="block text-sm font-medium text-gray-700 mb-2">Processing Threads</label>
+                                    <input type="number" id="processing-threads" value="4" min="1" max="16" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Auto Retry Failed OCR</h4>
+                                    <p class="text-sm text-gray-600">Automatically retry failed OCR processing</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-retry" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div>
+                                <label for="retry-attempts" class="block text-sm font-medium text-gray-700 mb-2">Max Retry Attempts</label>
+                                <input type="number" id="retry-attempts" value="3" min="1" max="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">OCR Performance</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-600">2.3</div>
+                                <div class="text-sm text-gray-600">Pages/Minute</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-600">87.5%</div>
+                                <div class="text-sm text-gray-600">Avg Confidence</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-purple-600">12</div>
+                                <div class="text-sm text-gray-600">Queue Size</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div id="security-tab" class="settings-tab-content hidden">
+                <div class="settings-container">
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Authentication</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Two-Factor Authentication</h4>
+                                    <p class="text-sm text-gray-600">Require 2FA for all users</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enable-2fa">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Single Sign-On (SSO)</h4>
+                                    <p class="text-sm text-gray-600">Enable SSO integration</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enable-sso">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div>
+                                <label for="session-timeout" class="block text-sm font-medium text-gray-700 mb-2">Session Timeout (minutes)</label>
+                                <input type="number" id="session-timeout" value="480" min="30" max="1440" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+
+                            <div>
+                                <label for="password-policy" class="block text-sm font-medium text-gray-700 mb-2">Password Policy</label>
+                                <select id="password-policy" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                    <option value="basic">Basic (8+ characters)</option>
+                                    <option value="strong" selected>Strong (8+ chars, mixed case, numbers)</option>
+                                    <option value="very-strong">Very Strong (12+ chars, special chars)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Access Control</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">IP Whitelisting</h4>
+                                    <p class="text-sm text-gray-600">Restrict access to specific IP addresses</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="ip-whitelisting">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div>
+                                <label for="allowed-ips" class="block text-sm font-medium text-gray-700 mb-2">Allowed IP Addresses</label>
+                                <textarea id="allowed-ips" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none" placeholder="Enter IP addresses, one per line"></textarea>
+                                <p class="text-sm text-gray-500 mt-1">Example: 192.168.1.0/24, 10.0.0.0/8</p>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Login Attempts Limit</h4>
+                                    <p class="text-sm text-gray-600">Lock account after failed login attempts</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="login-attempts-limit" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div>
+                                <label for="max-attempts" class="block text-sm font-medium text-gray-700 mb-2">Maximum Attempts</label>
+                                <input type="number" id="max-attempts" value="5" min="3" max="10" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs -->
+            <div id="logs-tab" class="settings-tab-content hidden">
+                <div class="settings-container p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">System Audit Logs</h3>
+                        <div class="flex space-x-2">
+                            <button id="export-logs" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                Export Logs
+                            </button>
+                            <button id="clear-logs" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                Clear Logs
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Log Filters -->
+                    <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="log-date-from" class="block text-sm font-medium text-gray-700 mb-2">Date From</label>
+                            <input type="date" id="log-date-from" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                        </div>
+                        <div>
+                            <label for="log-date-to" class="block text-sm font-medium text-gray-700 mb-2">Date To</label>
+                            <input type="date" id="log-date-to" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                        </div>
+                        <div>
+                            <label for="log-action" class="block text-sm font-medium text-gray-700 mb-2">Action Type</label>
+                            <select id="log-action" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                                <option value="all">All Actions</option>
+                                <option value="login">Login</option>
+                                <option value="document">Document Operations</option>
+                                <option value="user">User Management</option>
+                                <option value="system">System Operations</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Logs Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-logs" class="bg-white divide-y divide-gray-200">
+                                <!-- Logs will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="mt-8 text-center">
+            <button id="save-settings" class="save-btn bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium text-lg">
+                Save All Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class SettingsManager {
+            constructor() {
+                this.currentTab = 'general';
+                this.settings = window.storageService.settings;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadSettings();
+                this.loadAuditLogs();
+                this.animateElements();
+            }
+
+            bindEvents() {
+                // Tab switching
+                document.querySelectorAll('.settings-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Barcode preview
+                document.getElementById('generate-preview-btn').addEventListener('click', () => {
+                    this.generateBarcodePreview();
+                });
+
+                // Confidence threshold slider
+                document.getElementById('confidence-threshold').addEventListener('input', (e) => {
+                    document.getElementById('threshold-value').textContent = e.target.value + '%';
+                });
+
+                // Save settings
+                document.getElementById('save-settings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Audit log actions
+                document.getElementById('export-logs').addEventListener('click', () => {
+                    this.exportLogs();
+                });
+
+                document.getElementById('clear-logs').addEventListener('click', () => {
+                    this.clearLogs();
+                });
+
+                // Log filters
+                document.getElementById('log-date-from').addEventListener('change', () => {
+                    this.filterLogs();
+                });
+
+                document.getElementById('log-date-to').addEventListener('change', () => {
+                    this.filterLogs();
+                });
+
+                document.getElementById('log-action').addEventListener('change', () => {
+                    this.filterLogs();
+                });
+            }
+
+            switchTab(tabName) {
+                // Update tab appearance
+                document.querySelectorAll('.settings-tab').forEach(tab => {
+                    tab.classList.remove('active', 'border-blue-500', 'text-blue-600');
+                    tab.classList.add('border-transparent', 'text-gray-500');
+                });
+                
+                const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+                activeTab.classList.add('active', 'border-blue-500', 'text-blue-600');
+                activeTab.classList.remove('border-transparent', 'text-gray-500');
+
+                // Show/hide content
+                document.querySelectorAll('.settings-tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+                
+                this.currentTab = tabName;
+
+                // Animate content
+                anime({
+                    targets: `#${tabName}-tab`,
+                    opacity: [0, 1],
+                    translateY: [20, 0],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            }
+
+            loadSettings() {
+                // Load current settings into form fields
+                document.getElementById('system-name').value = this.settings.systemName || 'DMS Pro';
+                document.getElementById('organization').value = this.settings.organization || 'Document Management Corp';
+                document.getElementById('barcode-format').value = this.settings.barcode?.format || 'CODE128';
+                document.getElementById('barcode-width').value = this.settings.barcode?.width || 2;
+                document.getElementById('barcode-height').value = this.settings.barcode?.height || 100;
+                document.getElementById('retention-days').value = this.settings.storage?.retentionDays || 2555;
+                document.getElementById('confidence-threshold').value = this.settings.ocr?.confidenceThreshold || 85;
+                document.getElementById('threshold-value').textContent = (this.settings.ocr?.confidenceThreshold || 85) + '%';
+            }
+
+            generateBarcodePreview() {
+                const format = document.getElementById('barcode-format').value;
+                const width = parseInt(document.getElementById('barcode-width').value);
+                const height = parseInt(document.getElementById('barcode-height').value);
+                const displayText = document.getElementById('barcode-display-text').checked;
+                const fontSize = parseInt(document.getElementById('barcode-font-size').value);
+
+                // Generate sample barcode
+                window.barcodeGenerator.generateAndDisplay('SAMPLE123456789', 'barcode-preview', {
+                    width: width,
+                    height: height,
+                    displayValue: displayText,
+                    fontSize: fontSize
+                });
+            }
+
+            saveSettings() {
+                // Collect all settings
+                const newSettings = {
+                    systemName: document.getElementById('system-name').value,
+                    organization: document.getElementById('organization').value,
+                    timezone: document.getElementById('timezone').value,
+                    dateFormat: document.getElementById('date-format').value,
+                    emailNotifications: document.getElementById('email-notifications').checked,
+                    barcode: {
+                        format: document.getElementById('barcode-format').value,
+                        width: parseInt(document.getElementById('barcode-width').value),
+                        height: parseInt(document.getElementById('barcode-height').value),
+                        displayText: document.getElementById('barcode-display-text').checked,
+                        fontSize: parseInt(document.getElementById('barcode-font-size').value)
+                    },
+                    storage: {
+                        retentionDays: parseInt(document.getElementById('retention-days').value),
+                        autoBackup: document.getElementById('auto-backup').checked,
+                        backupFrequency: document.getElementById('backup-frequency').value
+                    },
+                    ocr: {
+                        language: document.getElementById('ocr-language').value,
+                        confidenceThreshold: parseInt(document.getElementById('confidence-threshold').value),
+                        autoRetry: document.getElementById('auto-retry').checked,
+                        retryAttempts: parseInt(document.getElementById('retry-attempts').value)
+                    }
+                };
+
+                // Save to storage
+                window.storageService.settings = { ...window.storageService.settings, ...newSettings };
+                window.storageService.saveSettings();
+
+                // Add activity
+                window.storageService.addActivity({
+                    action: 'Settings Updated',
+                    user: window.authService.getCurrentUser().email,
+                    details: `System settings updated for ${this.currentTab} tab`
+                });
+
+                // Show success animation
+                const saveBtn = document.getElementById('save-settings');
+                const originalText = saveBtn.textContent;
+                
+                saveBtn.classList.add('success-animation');
+                saveBtn.textContent = 'Settings Saved!';
+                saveBtn.style.background = '#10b981';
+                
+                setTimeout(() => {
+                    saveBtn.classList.remove('success-animation');
+                    saveBtn.textContent = originalText;
+                    saveBtn.style.background = '';
+                }, 2000);
+            }
+
+            loadAuditLogs() {
+                const logs = window.storageService.activities;
+                const tbody = document.getElementById('audit-logs');
+                
+                tbody.innerHTML = logs.map(log => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm text-gray-900">${new Date(log.timestamp).toLocaleString()}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${log.user}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                ${log.action}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${log.details}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${this.generateRandomIP()}</td>
+                    </tr>
+                `).join('');
+            }
+
+            filterLogs() {
+                // Implement log filtering based on date range and action type
+                this.loadAuditLogs();
+            }
+
+            exportLogs() {
+                const logs = window.storageService.activities;
+                const csvContent = "data:text/csv;charset=utf-8," + 
+                    "Timestamp,User,Action,Details,IP Address\n" +
+                    logs.map(log => `${log.timestamp},${log.user},"${log.action}","${log.details}",${this.generateRandomIP()}`).join("\n");
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "audit_logs.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            clearLogs() {
+                if (confirm('Are you sure you want to clear all audit logs?')) {
+                    window.storageService.activities = [];
+                    window.storageService.saveActivities();
+                    this.loadAuditLogs();
+                    
+                    // Add activity for log clearing
+                    window.storageService.addActivity({
+                        action: 'Audit Logs Cleared',
+                        user: window.authService.getCurrentUser().email,
+                        details: 'All audit logs were cleared'
+                    });
+                }
+            }
+
+            generateRandomIP() {
+                return `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            }
+
+            animateElements() {
+                // Animate containers
+                anime({
+                    targets: '.settings-container',
+                    translateY: [30, 0],
+                    opacity: [0, 1],
+                    duration: 600,
+                    delay: anime.stagger(100),
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new SettingsManager();
+        });
+    </script>
+</body>
+</html>
